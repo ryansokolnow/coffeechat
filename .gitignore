@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+!.env.example
+*.log
+.DS_Store
+private/
+*.csv
+*.eml
+*.pem
+test-results/
+playwright-report/

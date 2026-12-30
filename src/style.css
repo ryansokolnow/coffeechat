@@ -5,11 +5,28 @@
   font:
     14px Inter,
     sans-serif;
-  color: #1c302b;
-  background: #f6f7f3;
-  --border: 1px solid #e2e6de;
-  --green: #13604c;
-  --muted: #606e68;
+  --ink: #171717;
+  --canvas: #fafafa;
+  --panel: #fff;
+  --soft: #f4f4f5;
+  --selected: #ededee;
+  --stroke: #e5e5e6;
+  --muted: #626267;
+  --contrast: #fff;
+  color: var(--ink);
+  background: var(--canvas);
+  --border: 1px solid var(--stroke);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ink: #fafafa;
+  --canvas: #101010;
+  --panel: #191919;
+  --soft: #242424;
+  --selected: #303030;
+  --stroke: #333;
+  --muted: #b8b8b8;
+  --contrast: #101010;
 }
 body,
 h1,
@@ -18,7 +35,7 @@ p {
   margin: 0;
 }
 header {
-  background: white;
+  background: var(--panel);
   border-bottom: var(--border);
 }
 main,
@@ -44,7 +61,7 @@ footer p,
   justify-content: space-between;
 }
 nav {
-  height: 74px;
+  height: 66px;
 }
 strong {
   margin-right: auto;
@@ -60,14 +77,14 @@ strong {
   height: 39px;
   width: 39px;
   flex: none;
-  background: #f0e6d7;
-  color: #805b32;
+  background: var(--selected);
+  color: var(--ink);
   font-weight: 600;
   font-size: 13px;
 }
 .logo {
-  background: var(--green);
-  color: white;
+  background: var(--ink);
+  color: var(--contrast);
   border-radius: 12px;
 }
 .logo svg {
@@ -91,7 +108,7 @@ a {
   justify-content: center;
   gap: 7px;
   cursor: pointer;
-  color: var(--green);
+  color: var(--ink);
   background: none;
   border: 0;
   text-decoration: none;
@@ -104,16 +121,17 @@ a {
 }
 button:hover,
 a:hover {
-  background: #eef4ee;
+  background: var(--soft);
 }
 .primary {
-  background: var(--green);
-  color: white;
+  background: var(--ink);
+  color: var(--contrast);
   padding: 13px 18px;
   box-shadow: 0 2px 3px #13352813;
 }
 .primary:hover {
-  background: #0b4939;
+  background: var(--ink);
+  opacity: 0.82;
 }
 button:disabled {
   opacity: 0.55;
@@ -124,18 +142,18 @@ button:disabled {
   padding: 8px 12px;
 }
 .heading {
-  margin: 36px 0 26px;
+  margin: 30px 0 22px;
 }
 small {
-  color: var(--green);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 1.65px;
+  letter-spacing: 0;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
 }
 h1 {
   font:
-    normal 46px/1.12 Georgia,
-    serif;
+    600 34px/1.2 Inter,
+    sans-serif;
   letter-spacing: -1.9px;
   margin-top: 6px;
 }
@@ -152,12 +170,12 @@ h2 {
 aside,
 section,
 dialog {
-  background: white;
+  background: var(--panel);
   border: var(--border);
-  border-radius: 17px;
+  border-radius: 14px;
   box-shadow:
-    0 3px 9px #1c302b04,
-    0 1px 2px #1c302b06;
+    0 3px 9px #00000004,
+    0 1px 2px #00000006;
   overflow: hidden;
 }
 .padded {
@@ -169,8 +187,8 @@ dialog {
   border-radius: 8px;
   letter-spacing: 0;
   padding: 5px 8px;
-  background: #f1f3f0;
-  color: #56645d;
+  background: var(--soft);
+  color: var(--muted);
   font-weight: 500;
 }
 .count {
@@ -198,7 +216,7 @@ textarea {
 }
 .contact {
   width: 100%;
-  padding: 19px 20px;
+  padding: 17px 20px;
   border-radius: 0;
   border-top: var(--border);
   justify-content: start;
@@ -208,8 +226,8 @@ textarea {
   font-size: 14px;
 }
 .active {
-  background: #ebf4ee;
-  box-shadow: inset 3px 0 var(--green);
+  background: var(--selected);
+  box-shadow: inset 3px 0 var(--ink);
 }
 .identity {
   min-width: 0;
@@ -228,25 +246,14 @@ textarea {
   margin-top: 5px;
   color: var(--muted);
 }
-.color1 {
-  background: #ddebe4;
-  color: #32614d;
-}
-.color2 {
-  background: #e0e9f9;
-  color: #3a5378;
-}
-.color3 {
-  background: #eee5f6;
-  color: #6c4881;
-}
 .gold {
-  background: #fff1d5;
-  color: #85530e;
+  border: var(--border);
+  background: var(--panel);
+  color: var(--ink);
 }
 .green {
-  background: #d9efdf;
-  color: #1e6142;
+  background: var(--ink);
+  color: var(--contrast);
 }
 footer {
   padding: 19px 22px;
@@ -285,15 +292,15 @@ dialog {
 .note {
   margin: 0 28px;
   padding: 11px 17px 16px;
-  background: #f6f6ed;
+  background: var(--soft);
   border-radius: 11px;
 }
 .note b {
   font-size: 13px;
-  color: #53573b;
+  color: var(--ink);
 }
 .note p {
-  color: #535748;
+  color: var(--muted);
   margin-top: 3px;
 }
 .note button,
@@ -352,7 +359,7 @@ dialog {
   overflow: auto;
 }
 dialog::backdrop {
-  background: #11271f66;
+  background: #0006;
   backdrop-filter: blur(3px);
 }
 dialog label {
@@ -383,10 +390,11 @@ dialog .primary {
   white-space: pre-wrap;
 }
 [role="alert"] {
-  color: #9e281b;
+  color: var(--ink);
+  font-weight: 600;
 }
 :focus-visible {
-  outline: 2px solid #479579;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 @media (max-width: 850px) {
@@ -408,7 +416,7 @@ dialog .primary {
     margin: 22px 0 17px;
   }
   h1 {
-    font-size: 36px;
+    font-size: 30px;
   }
   aside {
     max-height: 245px;
@@ -443,5 +451,119 @@ dialog .primary {
   }
   .mail textarea {
     min-height: 300px;
+  }
+}
+
+.filters {
+  display: flex;
+  gap: 4px;
+  margin: -8px 20px 16px;
+  padding: 3px;
+  background: var(--soft);
+  border-radius: 9px;
+}
+.filters button {
+  flex: 1;
+  font: 500 12px Inter;
+  padding: 7px 5px;
+  color: var(--muted);
+  border-radius: 7px;
+}
+.filters [aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 1px 3px #0002;
+}
+.filters button:hover {
+  color: var(--ink);
+}
+.export {
+  text-align: right;
+}
+.export p {
+  max-width: 270px;
+  margin: 8px 0;
+}
+nav button {
+  font-weight: 500;
+}
+.theme {
+  color: var(--muted);
+}
+@media (max-width: 600px) {
+  nav {
+    gap: 4px;
+  }
+  nav button {
+    padding: 8px 6px;
+    font-size: 12px;
+  }
+  .user {
+    display: none;
+  }
+  .logo {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .logo svg {
+    width: 18px;
+  }
+  strong {
+    font-size: 16px;
+    gap: 6px;
+  }
+  .filters {
+    margin: 0 14px 10px;
+  }
+  aside {
+    max-height: 280px;
+  }
+  small {
+    font-size: 11px;
+  }
+}
+@media (max-width: 370px) {
+  nav button:not(.theme) svg {
+    display: none;
+  }
+  .logo {
+    display: none;
+  }
+  .heading small {
+    font-size: 10px;
+  }
+}
+
+.active .avatar {
+  background: var(--ink);
+  color: var(--contrast);
+}
+@media (max-width: 850px) {
+  aside {
+    display: flex;
+    flex-direction: column;
+    max-height: none;
+    overflow: visible;
+  }
+  aside .contact {
+    flex: none;
+  }
+  aside footer {
+    display: none;
+  }
+  .queue {
+    max-height: 142px;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  aside .contact {
+    padding: 12px 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  a {
+    transition: none;
   }
 }

@@ -1,6 +1,10 @@
 # Coffeechat
 
-A personal dashboard for finance internship outreach. Research a person, write a short networking email in your own voice, and approve the exact draft before opening your mail app. Coffeechat has no send endpoint.
+Research finance professionals, draft a networking email in your voice, and review it before saving a copy in Gmail or opening your mail app. Coffeechat never sends email.
+
+**[Start the full build in Codex](prompts/README.md)** · [Gmail setup](docs/gmail.md) · [Dark mode preview](docs/dark.png)
+
+The [prompt pack](prompts/) contains a copyable full-build prompt and eight feature briefs with tests. It covers accounts, design, Gmail and Outlook, contact discovery, writing style, batch research, follow-ups and release checks. Hosted accounts, Outlook integration and automated follow-up tracking are planned work.
 
 ![Outreach queue with fictional sample contacts](docs/dashboard.png)
 
@@ -20,7 +24,8 @@ Open the printed loopback URL. The five sample contacts use fictional details an
 1. Open **My voice**. Set your name, introduction and sign-off. Add a few redacted writing samples if you plan to use AI.
 2. **Add contact** with a known email, role and firm. You can paste a LinkedIn profile URL and a sentence about their work. LinkedIn is a manual reference. The app never signs into it or scrapes it.
 3. Edit the template directly or use **Rewrite**. Optional research saves a note separately. Check its citations, then rewrite with AI to incorporate it. Local templates use your manually written notes only.
-4. Check the recipient, facts, subject and body. **Approve draft** unlocks **Open in mail**. Editing the draft or contact clears approval. Sending stays in your mail app.
+4. Optionally [configure Gmail](docs/gmail.md) and connect a mailbox before reviewing. Check the sender, recipient, facts, subject and body. **Approve draft** unlocks a separate **Save to Gmail** or **Open in mail** action. Edits clear approval. Sending stays in your mail app.
+5. Use the status filters to find drafts that need review. The moon and sun buttons switch between grayscale light and dark themes.
 
 ## Optional OpenAI features
 

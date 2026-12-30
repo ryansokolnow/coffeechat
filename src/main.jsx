@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Moon,
+  Sun,
   Coffee,
   Plus,
   Search,
@@ -21,6 +23,7 @@ import "@fontsource/inter/latin-400.css";
 import "@fontsource/inter/latin-500.css";
 import "@fontsource/inter/latin-600.css";
 import "./style.css";
+import { Mailbox, SaveDraft } from "./Mailbox.jsx";
 import {
   approve,
   compose,
@@ -55,7 +58,7 @@ function Modal({ title, close, children }) {
 }
 function Avatar({ name }) {
   return (
-    <span className={"avatar color" + (name.charCodeAt(0) % 4)}>
+    <span className="avatar">
       {name
         .split(/\s+/)
         .slice(0, 2)
@@ -79,6 +82,35 @@ function Field({ label, area = false, value, ...props }) {
   );
 }
 function App() {
+  const [dark, setDark] = useState(
+    () => localStorage.getItem("coffeechat-theme") === "dark",
+  );
+  const [account, setAccount] = useState(null);
+  const [filter, setFilter] = useState("All");
+  const currentRequest = useRef(null);
+  useEffect(() => {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("coffeechat-theme", dark ? "dark" : "light");
+  }, [dark]);
+  function switchMailbox(next, expired = false) {
+    setFilter("All");
+    setAccount(next);
+    setContacts((list) => list.map((d) => ({ ...d, approved: false })));
+    if (!expired) open("");
+  }
+  useEffect(() => {
+    if (!account) return;
+    const timer = setTimeout(
+      () => switchMailbox(null, true),
+      Math.max(0, account.expires - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [account]);
+  function recordExport(sent, email) {
+    setContacts((list) =>
+      list.map((d) => (d === sent ? { ...d, exportedTo: email } : d)),
+    );
+  }
   const [contacts, setContacts] = useState(initial.contacts);
   const [voice, setVoice] = useState(initial.voice);
   const [selected, select] = useState(contacts[0]?.id);
@@ -91,36 +123,51 @@ function App() {
   const [storageError, warn] = useState(false);
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify({ contacts, voice }));
+      // Gmail approval is valid only for the active tab and selected mailbox.
+      const stored = account
+        ? contacts.map((d) => ({ ...d, approved: false }))
+        : contacts;
+      localStorage.setItem(key, JSON.stringify({ contacts: stored, voice }));
       warn(false);
     } catch {
       warn(true);
     }
-  }, [contacts, voice]);
+  }, [contacts, voice, account]);
   useEffect(() => {
     fetch("/api/status")
       .then((r) => r.json())
       .then((r) => enable(r.enabled))
       .catch(() => enable(false));
   }, []);
-  const visible = contacts.filter((c) =>
-    [c.name, c.role, c.firm, c.email]
-      .join(" ")
-      .toLowerCase()
-      .includes(query.trim().toLowerCase()),
-  );
+  const stage = (d) => (d.approved ? "Approved" : d.body ? "Review" : "New");
+  const visible = contacts
+    .filter((d) => filter === "All" || stage(d) === filter)
+    .filter((c) =>
+      [c.name, c.role, c.firm, c.email]
+        .join(" ")
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+    );
   const c = visible.find((item) => item.id === selected) || visible[0];
   const update = (next) =>
     setContacts((list) =>
       list.map((item) => (item.id === next.id ? next : item)),
     );
-  const change = (patch) => update(edit(c, patch));
+  const change = (patch) => {
+    setFilter("All");
+    select(c.id);
+    update(edit(c, patch));
+  };
   const show = (title) => {
     fail("");
     setResult(null);
     open(title);
   };
-  const close = () => open("");
+  const close = () => {
+    currentRequest.current?.abort();
+    setBusy(false);
+    open("");
+  };
   const save = (fn) => (e) => {
     e.preventDefault();
     const fields = Object.fromEntries(
@@ -131,11 +178,14 @@ function App() {
     fn(fields);
   };
   async function run(kind, fields) {
+    const controller = new AbortController();
+    currentRequest.current = controller;
     setBusy(true);
     fail("");
     setResult(null);
     try {
       const res = await fetch("/api/" + kind, {
+        signal: controller.signal,
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -147,11 +197,11 @@ function App() {
       });
       const data = await res.json();
       if (!res.ok) throw Error(data.error);
-      setResult(data);
+      if (!controller.signal.aborted) setResult(data);
     } catch (error) {
-      fail(error.message);
+      if (!controller.signal.aborted) fail(error.message);
     } finally {
-      setBusy(false);
+      if (!controller.signal.aborted) setBusy(false);
     }
   }
   function saveContact(data) {
@@ -169,6 +219,7 @@ function App() {
         { id, ...data, ...template(data, voice), approved: false },
         ...contacts,
       ]);
+      setFilter("All");
       select(id);
       search("");
     } else {
@@ -195,6 +246,16 @@ function App() {
             </span>
             Coffeechat
           </strong>
+          <button
+            className="theme"
+            aria-label={dark ? "Light mode" : "Dark mode"}
+            onClick={() => setDark(!dark)}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <button className="outline" onClick={() => show("Gmail")}>
+            <Mail /> {account ? "Connected" : "Gmail"}
+          </button>
           <button onClick={() => show("My voice")}>
             <Feather /> My voice
           </button>
@@ -204,7 +265,7 @@ function App() {
       <main>
         <div className="row heading">
           <div>
-            <small>FINANCE RECRUITING</small>
+            <small>Workspace &nbsp; / &nbsp; Finance recruiting</small>
             <h1>Outreach</h1>
           </div>
           <button className="primary" onClick={() => show("Add contact")}>
@@ -234,27 +295,40 @@ function App() {
                 />
               </label>
             </div>
-            {visible.map((d) => (
-              <button
-                key={d.id}
-                className={"contact " + (d === c ? "active" : "")}
-                aria-pressed={d === c}
-                onClick={() => select(d.id)}
-              >
-                <Avatar name={d.name} />
-                <span className="identity">
-                  {d.name}
-                  <span>{d.firm}</span>
-                </span>
-                <span
-                  className={
-                    "status " + (d.approved ? "green" : d.body ? "gold" : "")
-                  }
+            <div className="filters">
+              {["All", "Review", "Approved", "New"].map((label) => (
+                <button
+                  key={label}
+                  aria-pressed={label === filter}
+                  onClick={() => setFilter(label)}
                 >
-                  {d.approved ? "Approved" : d.body ? "Review" : "New"}
-                </span>
-              </button>
-            ))}
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="queue">
+              {visible.map((d) => (
+                <button
+                  key={d.id}
+                  className={"contact " + (d === c ? "active" : "")}
+                  aria-pressed={d === c}
+                  onClick={() => select(d.id)}
+                >
+                  <Avatar name={d.name} />
+                  <span className="identity">
+                    {d.name}
+                    <span>{d.firm}</span>
+                  </span>
+                  <span
+                    className={
+                      "status " + (d.approved ? "green" : d.body ? "gold" : "")
+                    }
+                  >
+                    {d.approved ? "Approved" : d.body ? "Review" : "New"}
+                  </span>
+                </button>
+              ))}
+            </div>
             {!visible.length && (
               <p className="padded">
                 {contacts.length ? "No matches" : "Add your first contact."}
@@ -325,6 +399,12 @@ function App() {
                     <RefreshCw /> {c.body ? "Rewrite" : "Draft"}
                   </button>
                 </div>
+                {account && (
+                  <div className="line">
+                    <span>From</span>
+                    {account.email}
+                  </div>
+                )}
                 <div className="line">
                   <span>To</span>
                   {c.email}
@@ -351,7 +431,13 @@ function App() {
                     ? "Approved · Edit to reopen"
                     : "Approval never sends email"}
                 </p>
-                {c.approved ? (
+                {c.approved && account ? (
+                  <SaveDraft
+                    contact={c}
+                    account={account}
+                    record={recordExport}
+                  />
+                ) : c.approved ? (
                   <a className="primary" href={compose(c)}>
                     Open in mail <ArrowUpRight />
                   </a>
@@ -359,7 +445,11 @@ function App() {
                   <button
                     className="primary"
                     disabled={!ready(c)}
-                    onClick={() => update(approve(c))}
+                    onClick={() => {
+                      setFilter("All");
+                      select(c.id);
+                      update(approve(c));
+                    }}
                   >
                     <Check /> Approve draft
                   </button>
@@ -388,7 +478,9 @@ function App() {
       </main>
       {modal && (
         <Modal title={modal} close={close}>
-          {modal === "My voice" ? (
+          {modal === "Gmail" ? (
+            <Mailbox account={account} onChange={switchMailbox} />
+          ) : modal === "My voice" ? (
             <form
               onSubmit={save((data) => {
                 setVoice(data);

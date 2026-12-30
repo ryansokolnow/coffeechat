@@ -23,7 +23,7 @@ export function template({ name, firm, role, note, sources }, voice) {
 }
 
 export function edit(contact, changes) {
-  return { ...contact, ...changes, approved: false };
+  return { ...contact, ...changes, exportedTo: undefined, approved: false };
 }
 export function ready(c) {
   return Boolean(c.email.trim() && c.subject.trim() && c.body.trim());
